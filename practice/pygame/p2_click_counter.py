@@ -1,46 +1,44 @@
-"""
-🟡 MEDIUM · Exercise P2: Click counter
-Task: count mouse clicks anywhere in the window, and show the count as text in the middle.
-
-There is NO solution for this one: you write it. The starter code below already runs
-(a dark window that you can close). Do the TODOs one at a time and run it after each one.
-
-Run it (terminal in the practice/pygame folder):
-    python p2_click_counter.py
-
-Stuck? Ask your AI tutor: "I'm on TODO 1 of practice P2. Give me one hint, not the answer."
-"""
 import pygame
+import random
 
 pygame.init()
-screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Click Counter")
+WIDTH, HEIGHT = 800, 600
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Catch the Ball")
 clock = pygame.time.Clock()
-font = pygame.font.SysFont(None, 72)
-
-clicks = 0
-
+ball = pygame.Rect(random.randint(0, WIDTH - 30), 0, 30, 30)
+ball_speed = 5
+missed = 0
+score = 0
+font = pygame.font.SysFont(None, 40)
+paddle = pygame.Rect(350, 550, 100, 20)
 running = True
 while running:
-    # 1. EVENTS
+    # EVENTS
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        # TODO 1: if this event is a mouse click, add 1 to clicks.
-        #   Hint: look at how QUIT is checked above. The mouse-click event is pygame.MOUSEBUTTONDOWN
-
-    # 3. DRAW
-    screen.fill((30, 30, 46))
-
-    # TODO 2: show the text "Clicks: 5" (with the real number) in the middle of the window.
-    #   Hint: text is made in two steps:
-    #         text = font.render(f"...", True, (255, 255, 255))     -> turns words into a picture
-    #         screen.blit(text, text.get_rect(center=(400, 300)))  -> sticks it on the screen
-
-    # TODO 3 (extra): draw a small circle wherever you click.
-    #   Hint: event.pos gives the (x, y) of the click. Remember it in a list, then in DRAW:
-    #         pygame.draw.circle(screen, (255, 200, 0), (x, y), 10)
-
+    # UPDATE
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT]:
+        paddle.x -= 8
+        
+    if keys[pygame.K_RIGHT]:
+        paddle.x += 8
+    paddle.clamp_ip(screen.get_rect())
+    ball.y += ball_speed
+    if paddle.colliderect(ball    ):
+        score += 1
+        ball.topleft = (random.randint(0, WIDTH - 30), 0)
+    if ball.top > HEIGHT:
+        missed += 1
+        ball.topleft = (random.randint(0, WIDTH - 30), 0)
+    # DRAW
+    screen.fill((20, 20, 35))
+    pygame.draw.rect(screen, (0, 200, 255), paddle, border_radius=6)
+    pygame.draw.ellipse(screen, (255, 200, 0), ball)
+    text = font.render(f"Score: {score}   Missed: {missed}", True, (255, 255, 255))
+    screen.blit(text, (10, 10))
     pygame.display.flip()
     clock.tick(60)
 
